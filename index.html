@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رستا | Rasta</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7f8;--card:#fff;--ink:#3b1830;--soft:#f6d5de;--main:#8e2457;--leaf:#4f6f5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+header{background:var(--soft);padding:28px 16px 34px;text-align:center;border-radius:0 0 50% 50%/0 0 28px 28px}
+h1{margin:0;font-size:2rem;font-weight:800;color:var(--main)}
+header p{margin:4px 0 12px}
+main,footer{max-width:960px;margin:auto;padding:14px}
+a,button,input,select{font:inherit;color:inherit}
+button,.btn{border:1px solid var(--main);background:var(--card);border-radius:99px;padding:4px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+.on,.primary{background:var(--main);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input,select{border:1px solid var(--soft);background:var(--card);border-radius:10px;padding:3px 8px;max-width:100%}
+#q{width:140px;margin-inline-start:auto}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+article{background:var(--card);border-radius:80px 80px 14px 14px;overflow:hidden;border:1px solid var(--soft);display:flex;flex-direction:column}
+.pic{aspect-ratio:3/4;background:var(--soft) center/cover;position:relative}
+.tag{position:absolute;bottom:8px;right:8px;background:var(--leaf);color:#fff;border-radius:8px;padding:0 8px;font-size:.8rem}
+.info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3,.info p{margin:0}.info p{font-size:.85rem}
+.price{margin-top:auto;font-weight:800;border-top:2px dashed var(--soft);padding-top:6px}
+del{font-weight:400;font-size:.8rem;opacity:.6;display:block}
+#cartBtn{position:fixed;left:14px;bottom:14px;box-shadow:0 4px 14px #3b183040;padding:10px 18px}
+dialog{border:0;border-radius:18px;width:min(92vw,420px);color:var(--ink);padding:16px}
+textarea{width:100%;height:120px;font:inherit}
+footer{text-align:center;padding-bottom:90px}
+details{background:var(--card);border-radius:12px;padding:8px 12px;margin:8px 0;text-align:right;white-space:pre-line}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="name"></h1><p id="slogan"></p>
+  <a class="btn" id="ig" target="_blank" rel="noopener">اینستاگرام</a>
+  <a class="btn" id="bl" target="_blank" rel="noopener">پیام در بله</a>
+  <button id="ph">شماره تماس</button>
+</header>
+<main>
+  <div class="row"><button data-s="clothes" class="on">لباس زنانه</button><button data-s="socks">جوراب</button><input id="q" type="search" placeholder="جستجو…" aria-label="جستجوی محصول"></div>
+  <div class="row" id="cats"></div>
+  <div class="row"><select id="sort" aria-label="مرتب‌سازی"><option value="">ترتیب پیش‌فرض</option><option value="1">ارزان‌ترین</option><option value="-1">گران‌ترین</option></select><label><input type="checkbox" id="av"> فقط موجودها</label></div>
+  <div id="grid"></div>
+</main>
+<footer><details><summary>راهنمای سایز</summary><span id="sg"></span></details><details><summary>ارسال و تعویض</summary><span id="sh"></span></details></footer>
+<button id="cartBtn" class="primary"></button>
+<dialog id="dlg"><h3>سبد خرید</h3><div id="items"></div><p id="total"></p>
+  <p id="hint">با زدن «خرید»، سفارش کپی می‌شود. در پیوی بله آن را جای‌گذاری و ارسال کنید.</p>
+  <textarea id="order" readonly hidden></textarea>
+  <a class="btn primary" id="buy" target="_blank" rel="noopener">خرید</a> <button id="close">بستن</button></dialog>
+<script src="products.js"></script>
+<script>
+const $=id=>document.getElementById(id), money=n=>n.toLocaleString('fa-IR')+' تومان';
+let section='clothes', cat='', cart=[];
+try{cart=JSON.parse(localStorage.getItem('cart'))||[]}catch(e){}
+document.title=SHOP.name;
+$('name').textContent=SHOP.name;$('slogan').textContent=SHOP.slogan;$('sg').textContent=SHOP.sizeGuide;$('sh').textContent=SHOP.shipping;
+$('ig').href=SHOP.instagram;$('bl').href=$('buy').href=SHOP.bale;
+$('ph').onclick=()=>{const a=document.createElement('a');a.className='btn';a.href='tel:'+SHOP.phone;a.textContent=SHOP.phone;a.dir='ltr';$('ph').replaceWith(a)};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function select(list,label){const s=el('select');s.setAttribute('aria-label',label);(list||[]).forEach(v=>s.add(new Option(label+': '+v,v)));s.hidden=!s.length;return s}
+function render(){
+  const inS=PRODUCTS.filter(p=>p.section===section);
+  $('cats').replaceChildren(...['',...new Set(inS.map(p=>p.category))].map(c=>{const b=el('button',c===cat?'on':'',c||'همه');b.onclick=()=>{cat=c;render()};return b}));
+  const q=$('q').value.trim(), dir=+$('sort').value;
+  let list=(q?PRODUCTS:inS).filter(p=>q?p.name.includes(q):(!cat||p.category===cat)).filter(p=>!$('av').checked||p.price!=null);
+  if(dir)list.sort((a,b)=>(a.price==null)-(b.price==null)||(a.price-b.price)*dir);
+  $('grid').replaceChildren(...list.map(p=>{
+    const card=el('article'),pic=el('div','pic'),info=el('div','info'),price=el('div','price'),size=select(p.sizes,'سایز'),color=select(p.colors,'رنگ');
+    if(p.image)pic.style.backgroundImage='url("'+encodeURI(p.image)+'")';
+    const tag=[p.isNew&&'جدید',p.price!=null&&p.oldPrice&&'تخفیف'].filter(Boolean).join(' و ');
+    if(tag)pic.append(el('span','tag',tag));
+    if(p.price!=null&&p.oldPrice)price.append(el('del','',money(p.oldPrice)));
+    price.append(p.price==null?'ناموجود':money(p.price));
+    const add=el('button','primary','افزودن به سبد');add.disabled=p.price==null;
+    add.onclick=()=>{const key=[p.name,size.value,color.value].filter(Boolean).join('، ');const f=cart.find(i=>i.key===key);f?f.n++:cart.push({key,name:p.name,n:1});save();add.textContent='اضافه شد ✓'};
+    info.append(el('h3','',p.name),el('p','',p.desc),size,color,price,add);card.append(pic,info);return card}));
+  if(!list.length)$('grid').textContent='محصولی پیدا نشد. فیلترها را تغییر دهید.';
+}
+function save(){
+  // قیمت همیشه از فهرست فعلی خوانده می‌شود
+  cart=cart.filter(i=>i.n>0&&PRODUCTS.some(p=>p.name===i.name&&p.price!=null));
+  try{localStorage.setItem('cart',JSON.stringify(cart))}catch(e){}
+  let sum=0;
+  $('items').replaceChildren(...cart.map(i=>{const p=PRODUCTS.find(x=>x.name===i.name);sum+=p.price*i.n;
+    const r=el('div','row'),plus=el('button','','+'),minus=el('button','','−');
+    plus.onclick=()=>{i.n++;save()};minus.onclick=()=>{i.n--;save()};
+    r.append(el('span','',i.key+' × '+i.n.toLocaleString('fa-IR')),plus,minus);return r}));
+  $('total').textContent=cart.length?'جمع: '+money(sum):'سبد خالی است.';
+  $('order').value='سلام، این سفارش من است:\n'+cart.map(i=>'• '+i.key+' × '+i.n).join('\n')+'\nجمع: '+money(sum);
+  $('cartBtn').textContent='سبد خرید ('+cart.reduce((a,i)=>a+i.n,0).toLocaleString('fa-IR')+')';
+  $('buy').hidden=!cart.length;
+}
+$('buy').onclick=()=>{$('order').hidden=false;$('order').select();try{navigator.clipboard.writeText($('order').value).catch(()=>{})}catch(e){}};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{section=b.dataset.s;cat='';$('q').value='';document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('q').oninput=$('sort').onchange=$('av').onchange=render;
+$('cartBtn').onclick=()=>$('dlg').showModal();$('close').onclick=()=>$('dlg').close();
+render();save();
+</script>
+</body>
+</html>
