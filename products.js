@@ -2,9 +2,9 @@
 const SHOP = {
   name: "رستا | Rasta",
   slogan: "شومیزهایی برای هر روزِ قشنگ",
-  phone: "09000000000",
-  instagram: "https://instagram.com/YOUR_PAGE",
-  bale: "https://ble.ir/YOUR_ID",
+  phone: "09137552403",
+  instagram: "https://www.instagram.com/rasta._.online.shop/",
+  bale: "https://ble.ir/r_rahimisadegh",
   shipping: "شرایط ارسال و تعویض را اینجا بنویسید.",
   sizeGuide: "اندازه‌ی سایزها (دور سینه، قد و …) را اینجا بنویسید."
 };
